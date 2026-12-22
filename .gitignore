@@ -1,0 +1,18 @@
+# OS & IDE
+.DS_Store
+*.iml
+.idea/
+
+# Flutter/Dart build & caches
+**/.dart_tool/
+**/build/
+**/ephemeral/
+**/local.properties
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+
+# Secrets & environment variables
+**/.env
+.env
