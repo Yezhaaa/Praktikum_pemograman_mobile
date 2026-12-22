@@ -51,7 +51,7 @@ class ProfileScreen extends StatelessWidget {
                       SizedBox(height: 16),
                       ProfileInfo(
                         programStudi: 'S1 Informatika',
-                        email: 'yezha.5629@students.amikom.ac.id',
+                        email: 'rifkyzafian@students.amikom.ac.id',
                         lokasi: 'Yogyakarta, Indonesia',
                       ),
                     ],

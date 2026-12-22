@@ -4,7 +4,7 @@ import 'package:rpl_keamanan/utils/validators.dart';
 void main() {
   group('Validators.isValidEmail', () {
     test('mengembalikan true untuk format email valid', () {
-      expect(Validators.isValidEmail('yezha.5629@students.amikom.ac.id'), isTrue);
+      expect(Validators.isValidEmail('rifkyzafian@students.amikom.ac.id'), isTrue);
     });
 
     test('mengembalikan false untuk email tanpa domain atau tanpa @', () {
