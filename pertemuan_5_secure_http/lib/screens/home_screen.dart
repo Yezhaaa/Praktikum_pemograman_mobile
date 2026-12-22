@@ -307,12 +307,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        '1. Token dan PIN disimpan terenkripsi di secure storage.
-'
-                        '2. Jangan pernah mencetak token atau PII ke log.
-'
-                        '3. Gunakan HTTPS untuk seluruh komunikasi API.
-'
+                        '1. Token dan PIN disimpan terenkripsi di secure storage.\n'
+                        '2. Jangan pernah mencetak token atau PII ke log.\n'
+                        '3. Gunakan HTTPS untuk seluruh komunikasi API.\n'
                         '4. Tangani error dengan pesan yang ramah pengguna.',
                         style: TextStyle(fontSize: 12),
                       ),

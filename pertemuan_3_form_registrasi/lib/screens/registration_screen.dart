@@ -140,7 +140,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     } else if (value.contains(RegExp(r'[A-Z]')) &&
         value.contains(RegExp(r'[a-z]')) &&
         value.contains(RegExp(r'[0-9]')) &&
-        value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=/\]'))) {
+        value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=/\\]'))) {
       label = 'Kuat (Huruf besar, kecil, angka, & simbol)';
       progress = 1.0;
       color = Colors.green;
@@ -200,14 +200,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         builder: (dialogContext) => AlertDialog(
           title: const Text('Registrasi Berhasil'),
           content: Text(
-            'Selamat, ${_nameController.text}!
-'
-            'Email: ${_emailController.text}
-'
-            'Telepon: ${_phoneController.text}
-'
-            'Tgl Lahir: ${_birthDateController.text}
-'
+            'Selamat, ${_nameController.text}!\n'
+            'Email: ${_emailController.text}\n'
+            'Telepon: ${_phoneController.text}\n'
+            'Tgl Lahir: ${_birthDateController.text}\n'
             'Jenis Kelamin: $_selectedGender',
           ),
           actions: [
