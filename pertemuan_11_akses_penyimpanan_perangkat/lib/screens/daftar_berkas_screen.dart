@@ -113,12 +113,112 @@ class _DaftarBerkasScreenState extends State<DaftarBerkasScreen> {
     _segarkan();
   }
 
+  Future<void> _backupCatatan() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final hasil = await context.read<DokumentasiProvider>().backupCatatanJson();
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Backup tersimpan: ${namaBerkas(hasil.path)}'),
+        ),
+      );
+      _segarkan();
+    } catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('Gagal membuat backup: $e')),
+      );
+    }
+  }
+
+  Future<void> _dialogRestoreCatatan() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final provider = context.read<DokumentasiProvider>();
+    final daftarBackup = await provider.daftarBackupJson();
+    if (!mounted) return;
+    if (daftarBackup.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Belum ada berkas backup catatan JSON.')),
+      );
+      return;
+    }
+
+    final terpilih = await showDialog<File>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Pilih Backup JSON'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ListView.builder(
+            shrinkWrap: true,
+            itemCount: daftarBackup.length,
+            itemBuilder: (_, idx) {
+              final b = daftarBackup[idx];
+              return ListTile(
+                leading: const Icon(Icons.restore),
+                title: Text(namaBerkas(b.path)),
+                onTap: () => Navigator.pop(dialogContext, b),
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+        ],
+      ),
+    );
+    if (terpilih == null || !mounted) return;
+
+    try {
+      await provider.pulihkanCatatanJson(terpilih.path);
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Catatan dipulihkan dari ${namaBerkas(terpilih.path)}.',
+          ),
+        ),
+      );
+      _segarkan();
+    } catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('Gagal memulihkan catatan: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Daftar Berkas'),
         actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.backup),
+            tooltip: 'Backup & Restore JSON',
+            onSelected: (aksi) {
+              if (aksi == 'backup') {
+                _backupCatatan();
+              } else if (aksi == 'restore') {
+                _dialogRestoreCatatan();
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: 'backup',
+                child: Text('Backup Catatan JSON'),
+              ),
+              PopupMenuItem(
+                value: 'restore',
+                child: Text('Restore dari Backup'),
+              ),
+            ],
+          ),
           PopupMenuButton<UrutanBerkas>(
             icon: const Icon(Icons.sort),
             tooltip: 'Urutkan Berkas',

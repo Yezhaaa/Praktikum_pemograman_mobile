@@ -139,4 +139,56 @@ class PenyimpananService {
       throw Exception('Ekspor galeri gagal (${e.type.name}).');
     }
   }
+
+  static const String awalanBackup = 'catatan_backup_';
+
+  /// Latihan 5: Menyalin catatan_dokumentasi.json ke berkas backup bertanggal.
+  Future<File> backupCatatanJson() async {
+    final sumber = await _berkasCatatan();
+    if (!await sumber.exists()) {
+      throw const FileSystemException(
+        'Catatan JSON belum tersedia untuk di-backup.',
+      );
+    }
+    final dir = await direktoriPermanen();
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final tujuan = File('${dir.path}/$awalanBackup$timestamp.json');
+    return sumber.copy(tujuan.path);
+  }
+
+  /// Latihan 5: Mendaftar seluruh berkas backup catatan JSON, terbaru lebih dulu.
+  Future<List<File>> daftarBackupJson() async {
+    final dir = await direktoriPermanen();
+    final hasil = <File>[];
+    await for (final entitas in dir.list()) {
+      if (entitas is File) {
+        final nama = entitas.path.split('/').last;
+        if (nama.startsWith(awalanBackup) && nama.endsWith('.json')) {
+          hasil.add(entitas);
+        }
+      }
+    }
+    final stat = <File, DateTime>{};
+    for (final b in hasil) {
+      stat[b] = (await b.stat()).modified;
+    }
+    hasil.sort((a, b) => stat[b]!.compareTo(stat[a]!));
+    return hasil;
+  }
+
+  /// Latihan 5: Memulihkan catatan_dokumentasi.json dari berkas backup terpilih.
+  Future<void> pulihkanCatatanJson(String pathBackup) async {
+    final dir = await direktoriPermanen();
+    if (!pathBackup.startsWith('${dir.path}/')) {
+      throw ArgumentError(
+        'Berkas backup di luar direktori aplikasi tidak diizinkan.',
+      );
+    }
+    final sumber = File(pathBackup);
+    if (!await sumber.exists()) {
+      throw FileSystemException('Berkas backup tidak ditemukan.', pathBackup);
+    }
+    final tujuan = await _berkasCatatan();
+    await sumber.copy(tujuan.path);
+  }
 }

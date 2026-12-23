@@ -178,4 +178,17 @@ class DokumentasiProvider extends ChangeNotifier {
   Future<void> eksporFotoKeGaleri(String pathPermanen) async {
     await _penyimpananService.eksporKeGaleriPublik(pathPermanen);
   }
+
+  /// Latihan 5: Membuat salinan backup catatan_dokumentasi.json.
+  Future<File> backupCatatanJson() => _penyimpananService.backupCatatanJson();
+
+  /// Latihan 5: Mendaftar seluruh berkas backup catatan JSON yang tersedia.
+  Future<List<File>> daftarBackupJson() =>
+      _penyimpananService.daftarBackupJson();
+
+  /// Latihan 5: Memulihkan catatan dari backup lalu memuat ulang daftar foto.
+  Future<void> pulihkanCatatanJson(String pathBackup) async {
+    await _penyimpananService.pulihkanCatatanJson(pathBackup);
+    await muatDariPenyimpanan();
+  }
 }
