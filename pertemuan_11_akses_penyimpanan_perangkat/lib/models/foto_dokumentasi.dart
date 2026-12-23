@@ -1,49 +1,55 @@
-/// Model data untuk satu foto dokumentasi lapangan.
-///
-/// [pathFoto] adalah path berkas foto hasil tangkapan kamera atau
-/// pilihan dari galeri. Pada pertemuan ini foto dikelola di dalam state.
 class FotoDokumentasi {
   final String id;
   final String pathFoto;
+  final String? pathPermanen;
   final String judul;
+  final String keterangan;
   final DateTime waktuAmbil;
 
   const FotoDokumentasi({
     required this.id,
     required this.pathFoto,
+    this.pathPermanen,
     required this.judul,
+    this.keterangan = '',
     required this.waktuAmbil,
   });
 
-  /// Membuat [FotoDokumentasi] baru dari path hasil tangkapan.
-  factory FotoDokumentasi.dariPath(String pathFoto) {
-    final sekarang = DateTime.now();
+  /// Path yang ditampilkan UI: utamakan berkas permanen.
+  String get pathTampil => pathPermanen ?? pathFoto;
+
+  FotoDokumentasi copyWith({
+    String? pathPermanen,
+    String? judul,
+    String? keterangan,
+  }) {
     return FotoDokumentasi(
-      id: sekarang.millisecondsSinceEpoch.toString(),
+      id: id,
       pathFoto: pathFoto,
-      judul: 'Foto ${_formatTanggal(sekarang)}',
-      waktuAmbil: sekarang,
+      pathPermanen: pathPermanen ?? this.pathPermanen,
+      judul: judul ?? this.judul,
+      keterangan: keterangan ?? this.keterangan,
+      waktuAmbil: waktuAmbil,
     );
   }
 
-  static String _formatTanggal(DateTime waktu) {
-    String dua(int nilai) => nilai.toString().padLeft(2, '0');
-    return '${dua(waktu.day)}-${dua(waktu.month)}-${waktu.year} '
-        '${dua(waktu.hour)}:${dua(waktu.minute)}';
-  }
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'pathFoto': pathFoto,
+        'pathPermanen': pathPermanen,
+        'judul': judul,
+        'keterangan': keterangan,
+        'waktuAmbil': waktuAmbil.toIso8601String(),
+      };
 
-  /// Copy with untuk update sebagian, misalnya mengganti judul.
-  FotoDokumentasi copyWith({
-    String? id,
-    String? pathFoto,
-    String? judul,
-    DateTime? waktuAmbil,
-  }) {
+  factory FotoDokumentasi.fromJson(Map<String, dynamic> json) {
     return FotoDokumentasi(
-      id: id ?? this.id,
-      pathFoto: pathFoto ?? this.pathFoto,
-      judul: judul ?? this.judul,
-      waktuAmbil: waktuAmbil ?? this.waktuAmbil,
+      id: json['id'] as String,
+      pathFoto: json['pathFoto'] as String,
+      pathPermanen: json['pathPermanen'] as String?,
+      judul: json['judul'] as String,
+      keterangan: (json['keterangan'] as String?) ?? '',
+      waktuAmbil: DateTime.parse(json['waktuAmbil'] as String),
     );
   }
 }
