@@ -7,6 +7,13 @@ import '../providers/dokumentasi_provider.dart';
 import '../utils/format_ukuran.dart';
 import 'detail_foto_screen.dart';
 
+enum UrutanBerkas {
+  tanggalTerbaru,
+  tanggalTerlama,
+  ukuranTerbesar,
+  ukuranTerkecil,
+}
+
 class DaftarBerkasScreen extends StatefulWidget {
   const DaftarBerkasScreen({super.key});
 
@@ -18,6 +25,7 @@ class _DaftarBerkasScreenState extends State<DaftarBerkasScreen> {
   final TextEditingController _pencarianController = TextEditingController();
   late Future<List<(File, int, DateTime)>> _berkasFuture;
   String _kataKunci = '';
+  UrutanBerkas _urutan = UrutanBerkas.tanggalTerbaru;
 
   @override
   void initState() {
@@ -57,10 +65,25 @@ class _DaftarBerkasScreenState extends State<DaftarBerkasScreen> {
     List<(File, int, DateTime)> sumber,
   ) {
     final kata = _kataKunci.trim().toLowerCase();
-    if (kata.isEmpty) return List.of(sumber);
-    return sumber
-        .where((item) => namaBerkas(item.$1.path).toLowerCase().contains(kata))
-        .toList();
+    final hasil = kata.isEmpty
+        ? List.of(sumber)
+        : sumber
+            .where(
+              (item) => namaBerkas(item.$1.path).toLowerCase().contains(kata),
+            )
+            .toList();
+
+    switch (_urutan) {
+      case UrutanBerkas.tanggalTerbaru:
+        hasil.sort((a, b) => b.$3.compareTo(a.$3));
+      case UrutanBerkas.tanggalTerlama:
+        hasil.sort((a, b) => a.$3.compareTo(b.$3));
+      case UrutanBerkas.ukuranTerbesar:
+        hasil.sort((a, b) => b.$2.compareTo(a.$2));
+      case UrutanBerkas.ukuranTerkecil:
+        hasil.sort((a, b) => a.$2.compareTo(b.$2));
+    }
+    return hasil;
   }
 
   Future<void> _konfirmasiHapus(File berkas) async {
@@ -96,6 +119,30 @@ class _DaftarBerkasScreenState extends State<DaftarBerkasScreen> {
       appBar: AppBar(
         title: const Text('Daftar Berkas'),
         actions: [
+          PopupMenuButton<UrutanBerkas>(
+            icon: const Icon(Icons.sort),
+            tooltip: 'Urutkan Berkas',
+            initialValue: _urutan,
+            onSelected: (pilihan) => setState(() => _urutan = pilihan),
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: UrutanBerkas.tanggalTerbaru,
+                child: Text('Tanggal: Terbaru'),
+              ),
+              PopupMenuItem(
+                value: UrutanBerkas.tanggalTerlama,
+                child: Text('Tanggal: Terlama'),
+              ),
+              PopupMenuItem(
+                value: UrutanBerkas.ukuranTerbesar,
+                child: Text('Ukuran: Terbesar'),
+              ),
+              PopupMenuItem(
+                value: UrutanBerkas.ukuranTerkecil,
+                child: Text('Ukuran: Terkecil'),
+              ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Segarkan',
