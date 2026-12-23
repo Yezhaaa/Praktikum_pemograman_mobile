@@ -27,6 +27,38 @@ class GaleriScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Dokumentasi Lapangan'),
         actions: [
+          PopupMenuButton<int>(
+            icon: const Icon(Icons.tune),
+            tooltip: 'Kualitas Kompresi (${provider.kualitasKompresi}%)',
+            initialValue: provider.kualitasKompresi,
+            onSelected: (kualitas) {
+              provider.aturKualitasKompresi(kualitas);
+              final label = kualitas >= 100
+                  ? 'Tanpa kompresi (100%)'
+                  : 'Kompresi kualitas $kualitas%';
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Mode penyimpanan: $label')),
+              );
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: 100,
+                child: Text('Asli (100%, tanpa kompresi)'),
+              ),
+              PopupMenuItem(
+                value: 85,
+                child: Text('Tinggi (85%, max 1600 px)'),
+              ),
+              PopupMenuItem(
+                value: 75,
+                child: Text('Sedang (75%, max 1280 px)'),
+              ),
+              PopupMenuItem(
+                value: 50,
+                child: Text('Hemat (50%, max 1024 px)'),
+              ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.folder_open),
             tooltip: 'Daftar Berkas',

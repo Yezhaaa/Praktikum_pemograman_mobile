@@ -5,6 +5,9 @@ class FotoDokumentasi {
   final String judul;
   final String keterangan;
   final DateTime waktuAmbil;
+  final int? ukuranSebelumKompres;
+  final int? ukuranSetelahKompres;
+  final int? kualitasKompresi;
 
   const FotoDokumentasi({
     required this.id,
@@ -13,6 +16,9 @@ class FotoDokumentasi {
     required this.judul,
     this.keterangan = '',
     required this.waktuAmbil,
+    this.ukuranSebelumKompres,
+    this.ukuranSetelahKompres,
+    this.kualitasKompresi,
   });
 
   /// Path yang ditampilkan UI: utamakan berkas permanen.
@@ -22,6 +28,9 @@ class FotoDokumentasi {
     String? pathPermanen,
     String? judul,
     String? keterangan,
+    int? ukuranSebelumKompres,
+    int? ukuranSetelahKompres,
+    int? kualitasKompresi,
   }) {
     return FotoDokumentasi(
       id: id,
@@ -30,6 +39,9 @@ class FotoDokumentasi {
       judul: judul ?? this.judul,
       keterangan: keterangan ?? this.keterangan,
       waktuAmbil: waktuAmbil,
+      ukuranSebelumKompres: ukuranSebelumKompres ?? this.ukuranSebelumKompres,
+      ukuranSetelahKompres: ukuranSetelahKompres ?? this.ukuranSetelahKompres,
+      kualitasKompresi: kualitasKompresi ?? this.kualitasKompresi,
     );
   }
 
@@ -40,6 +52,11 @@ class FotoDokumentasi {
         'judul': judul,
         'keterangan': keterangan,
         'waktuAmbil': waktuAmbil.toIso8601String(),
+        if (ukuranSebelumKompres != null)
+          'ukuranSebelumKompres': ukuranSebelumKompres,
+        if (ukuranSetelahKompres != null)
+          'ukuranSetelahKompres': ukuranSetelahKompres,
+        if (kualitasKompresi != null) 'kualitasKompresi': kualitasKompresi,
       };
 
   factory FotoDokumentasi.fromJson(Map<String, dynamic> json) {
@@ -50,6 +67,9 @@ class FotoDokumentasi {
       judul: json['judul'] as String,
       keterangan: (json['keterangan'] as String?) ?? '',
       waktuAmbil: DateTime.parse(json['waktuAmbil'] as String),
+      ukuranSebelumKompres: json['ukuranSebelumKompres'] as int?,
+      ukuranSetelahKompres: json['ukuranSetelahKompres'] as int?,
+      kualitasKompresi: json['kualitasKompresi'] as int?,
     );
   }
 }
