@@ -19,14 +19,29 @@ class DokumentasiProvider extends ChangeNotifier {
   final List<FotoDokumentasi> _daftarFoto = [];
   bool _isLoading = false;
   String? _pesanError;
+  int _kualitasKompresi = KameraService.kualitasGambarDefault;
 
   List<FotoDokumentasi> get daftarFoto => List.unmodifiable(_daftarFoto);
   bool get isLoading => _isLoading;
   String? get pesanError => _pesanError;
+  int get kualitasKompresi => _kualitasKompresi;
 
   void bersihkanError() {
     _pesanError = null;
     notifyListeners();
+  }
+
+  /// Mengatur kualitas kompresi (50, 75, 85, atau 100 untuk asli).
+  void aturKualitasKompresi(int kualitas) {
+    _kualitasKompresi = kualitas.clamp(10, 100);
+    notifyListeners();
+  }
+
+  double? _lebarMaksimumUntukKualitas(int kualitas) {
+    if (kualitas >= 100) return null;
+    if (kualitas >= 85) return 1600;
+    if (kualitas >= 70) return 1280;
+    return 1024;
   }
 
   /// Mengambil foto (kamera/galeri) lalu menyimpannya permanen.
@@ -34,15 +49,27 @@ class DokumentasiProvider extends ChangeNotifier {
     required bool dariKamera,
     String judul = '',
     String keterangan = '',
+    int? kualitasKompresi,
   }) async {
+    final kualitas = (kualitasKompresi ?? _kualitasKompresi).clamp(10, 100);
+    final maxWidth = _lebarMaksimumUntukKualitas(kualitas);
+    final imageQuality = kualitas >= 100 ? null : kualitas;
+
     final pathCache = dariKamera
-        ? await _kameraService.ambilDariKamera()
-        : await _kameraService.pilihDariGaleri();
+        ? await _kameraService.ambilDariKamera(
+            maxWidth: maxWidth,
+            imageQuality: imageQuality,
+          )
+        : await _kameraService.pilihDariGaleri(
+            maxWidth: maxWidth,
+            imageQuality: imageQuality,
+          );
     if (pathCache == null) return false; // pengguna membatalkan
     return tambahFotoDariCache(
       pathCache,
       judul: judul,
       keterangan: keterangan,
+      kualitasKompresi: kualitas,
     );
   }
 
@@ -51,6 +78,8 @@ class DokumentasiProvider extends ChangeNotifier {
     String pathCache, {
     String judul = '',
     String keterangan = '',
+    int? ukuranSebelumKompres,
+    int? kualitasKompresi,
   }) async {
     _isLoading = true;
     _pesanError = null;
@@ -60,6 +89,7 @@ class DokumentasiProvider extends ChangeNotifier {
       final id = sekarang.millisecondsSinceEpoch.toString();
       final pathPermanen =
           await _penyimpananService.salinKePermanen(pathCache, id);
+      final ukuranSetelah = await File(pathPermanen).length();
       final foto = FotoDokumentasi(
         id: id,
         pathFoto: pathCache,
@@ -67,6 +97,9 @@ class DokumentasiProvider extends ChangeNotifier {
         judul: judul.isEmpty ? 'Dokumentasi $id' : judul,
         keterangan: keterangan,
         waktuAmbil: sekarang,
+        ukuranSebelumKompres: ukuranSebelumKompres,
+        ukuranSetelahKompres: ukuranSetelah,
+        kualitasKompresi: kualitasKompresi ?? _kualitasKompresi,
       );
       _daftarFoto.insert(0, foto);
       await _penyimpananService.simpanCatatanJson(_daftarFoto);

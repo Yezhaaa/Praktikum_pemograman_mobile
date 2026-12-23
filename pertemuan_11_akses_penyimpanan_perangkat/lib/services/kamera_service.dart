@@ -4,25 +4,31 @@ import 'package:image_picker/image_picker.dart';
 class KameraService {
   final ImagePicker _picker = ImagePicker();
 
-  static const double _lebarMaksimum = 1600;
-  static const int _kualitasGambar = 85;
+  static const double lebarMaksimumDefault = 1280;
+  static const int kualitasGambarDefault = 75;
 
   /// Mengambil foto baru dari kamera perangkat.
-  Future<String?> ambilDariKamera() async {
+  Future<String?> ambilDariKamera({
+    double? maxWidth = lebarMaksimumDefault,
+    int? imageQuality = kualitasGambarDefault,
+  }) async {
     final XFile? hasil = await _picker.pickImage(
       source: ImageSource.camera,
-      maxWidth: _lebarMaksimum,
-      imageQuality: _kualitasGambar,
+      maxWidth: maxWidth,
+      imageQuality: imageQuality,
     );
     return hasil?.path;
   }
 
   /// Memilih foto yang sudah ada dari galeri perangkat.
-  Future<String?> pilihDariGaleri() async {
+  Future<String?> pilihDariGaleri({
+    double? maxWidth = lebarMaksimumDefault,
+    int? imageQuality = kualitasGambarDefault,
+  }) async {
     final XFile? hasil = await _picker.pickImage(
       source: ImageSource.gallery,
-      maxWidth: _lebarMaksimum,
-      imageQuality: _kualitasGambar,
+      maxWidth: maxWidth,
+      imageQuality: imageQuality,
     );
     return hasil?.path;
   }

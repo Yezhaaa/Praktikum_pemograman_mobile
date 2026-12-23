@@ -205,6 +205,17 @@ class _DaftarBerkasScreenState extends State<DaftarBerkasScreen> {
                         itemBuilder: (context, indeks) {
                           final (berkas, ukuran, diubah) = daftar[indeks];
                           final gambar = _berkasGambar(berkas.path);
+                          final provider = context.read<DokumentasiProvider>();
+                          final fotoMeta = gambar
+                              ? provider.daftarFoto
+                                  .where((item) => item.pathTampil == berkas.path)
+                                  .firstOrNull
+                              : null;
+                          final infoKompresi = fotoMeta?.kualitasKompresi != null
+                              ? (fotoMeta!.kualitasKompresi! >= 100
+                                  ? ' • Asli'
+                                  : ' • Q${fotoMeta.kualitasKompresi}%')
+                              : '';
                           return ListTile(
                             leading: gambar
                                 ? Image.file(
@@ -216,7 +227,7 @@ class _DaftarBerkasScreenState extends State<DaftarBerkasScreen> {
                                 : const Icon(Icons.description, size: 40),
                             title: Text(namaBerkas(berkas.path)),
                             subtitle: Text(
-                              '${formatUkuran(ukuran)} • ${formatTanggal(diubah)}',
+                              '${formatUkuran(ukuran)}$infoKompresi • ${formatTanggal(diubah)}',
                             ),
                             trailing: IconButton(
                               icon: const Icon(Icons.delete),

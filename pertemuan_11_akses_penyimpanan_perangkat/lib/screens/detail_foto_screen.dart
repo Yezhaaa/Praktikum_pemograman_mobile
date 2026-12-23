@@ -121,6 +121,19 @@ class DetailFotoScreen extends StatelessWidget {
               children: [
                 if (foto.keterangan.isNotEmpty) Text(foto.keterangan),
                 Text('Diambil: ${formatTanggal(foto.waktuAmbil)}'),
+                if (foto.ukuranSetelahKompres != null)
+                  Text(
+                    foto.ukuranSebelumKompres != null
+                        ? 'Ukuran: ${formatUkuran(foto.ukuranSebelumKompres!)} → '
+                            '${formatUkuran(foto.ukuranSetelahKompres!)}'
+                        : 'Ukuran tersimpan: ${formatUkuran(foto.ukuranSetelahKompres!)}',
+                  ),
+                if (foto.kualitasKompresi != null)
+                  Text(
+                    foto.kualitasKompresi! >= 100
+                        ? 'Kualitas: Asli (100%)'
+                        : 'Kualitas kompresi: ${foto.kualitasKompresi}%',
+                  ),
                 const SizedBox(height: 8),
                 Text(
                   'Path: $pathFoto',
