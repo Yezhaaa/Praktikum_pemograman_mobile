@@ -140,4 +140,9 @@ class DokumentasiProvider extends ChangeNotifier {
     await _penyimpananService.simpanCatatanJson(_daftarFoto);
     notifyListeners();
   }
+
+  /// Latihan 1: Mengekspor satu foto permanen ke galeri publik.
+  Future<void> eksporFotoKeGaleri(String pathPermanen) async {
+    await _penyimpananService.eksporKeGaleriPublik(pathPermanen);
+  }
 }

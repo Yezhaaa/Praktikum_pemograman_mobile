@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../models/foto_dokumentasi.dart';
@@ -105,6 +106,37 @@ class PenyimpananService {
           .toList();
     } on FormatException {
       return [];
+    }
+  }
+
+  /// Latihan 1: Mengekspor foto dari direktori permanen ke galeri publik.
+  Future<void> eksporKeGaleriPublik(String pathPermanen) async {
+    final dir = await direktoriPermanen();
+    if (!pathPermanen.startsWith('${dir.path}/')) {
+      throw ArgumentError(
+        'Hanya berkas dari direktori permanen aplikasi yang dapat diekspor.',
+      );
+    }
+    final berkas = File(pathPermanen);
+    if (!await berkas.exists()) {
+      throw FileSystemException(
+        'Berkas foto tidak ditemukan di penyimpanan permanen.',
+        pathPermanen,
+      );
+    }
+    final punyaIzin = await Gal.hasPermission();
+    if (!punyaIzin) {
+      final diberikan = await Gal.requestPermission();
+      if (!diberikan) {
+        throw const FileSystemException(
+          'Izin menyimpan ke galeri publik ditolak.',
+        );
+      }
+    }
+    try {
+      await Gal.putImage(pathPermanen);
+    } on GalException catch (e) {
+      throw Exception('Ekspor galeri gagal (${e.type.name}).');
     }
   }
 }
