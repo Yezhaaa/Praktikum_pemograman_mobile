@@ -16,5 +16,6 @@ Kumpulan proyek praktikum mata kuliah **Pemrograman Mobile (ST407)** — Program
 | Pertemuan 5 | [`pertemuan_5_secure_http`](./pertemuan_5_secure_http) | Keamanan Data & HTTP Dasar (Panduan + Latihan 1–5) |
 | Pertemuan 6 | [`pertemuan_6_rpl_keamanan`](./pertemuan_6_rpl_keamanan) | Prinsip RPL & Keamanan Kode (Panduan + Latihan 1–5) |
 | Pertemuan 10 | [`pertemuan_10_dokumentasi_lapangan`](./pertemuan_10_dokumentasi_lapangan) | Akses Kamera & Interaksi Layar Sentuh (Panduan + Latihan 1–5) |
+| Pertemuan 11 | [`pertemuan_11_akses_penyimpanan_perangkat`](./pertemuan_11_akses_penyimpanan_perangkat) | Akses Penyimpanan Perangkat (Panduan + Latihan 1–5) |
 
 > **Catatan keamanan:** Berkas `.env` pada proyek Pertemuan 6 sengaja dikecualikan melalui `.gitignore`. Gunakan `.env.example` sebagai acuan saat menjalankan proyek secara lokal.

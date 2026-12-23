@@ -81,20 +81,21 @@ class _KameraPreviewScreenState extends State<KameraPreviewScreen> {
   Future<void> _ambilGambar() async {
     final ctrl = _controller;
     if (ctrl == null || !ctrl.value.isInitialized) return;
+    final provider = context.read<DokumentasiProvider>();
+    final messenger = ScaffoldMessenger.of(context);
     try {
       final XFile hasil = await ctrl.takePicture();
-      final provider = context.read<DokumentasiProvider>();
       final berhasil = await provider.tambahFotoDariCache(hasil.path);
       if (!mounted) return;
       if (!berhasil && provider.pesanError != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(content: Text(provider.pesanError!)),
         );
       }
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(content: Text('Gagal mengambil foto: $e')),
       );
     }
