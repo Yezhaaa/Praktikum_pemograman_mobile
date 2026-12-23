@@ -1,7 +1,6 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../models/foto_dokumentasi.dart';
 import '../providers/dokumentasi_provider.dart';
 import '../utils/izin_perangkat.dart';
 
@@ -84,10 +83,14 @@ class _KameraPreviewScreenState extends State<KameraPreviewScreen> {
     if (ctrl == null || !ctrl.value.isInitialized) return;
     try {
       final XFile hasil = await ctrl.takePicture();
+      final provider = context.read<DokumentasiProvider>();
+      final berhasil = await provider.tambahFotoDariCache(hasil.path);
       if (!mounted) return;
-      context
-          .read<DokumentasiProvider>()
-          .tambahFoto(FotoDokumentasi.dariPath(hasil.path));
+      if (!berhasil && provider.pesanError != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(provider.pesanError!)),
+        );
+      }
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
